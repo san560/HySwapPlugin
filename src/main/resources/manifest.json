@@ -1,0 +1,27 @@
+{
+    "Group": "Tr4inmodz",
+    "Name": "hyswap",
+    "Version": "0.0.0",
+    "Description": "a deathswap plugin for hytale",
+    "Authors": [
+        {
+            "Name": "Sanjay",
+            "Email": "sanjaykumarnor@example.com",
+            "Url": "https://your-website.com"
+        }
+    ],
+    "Website": "https://your-plugin-website.com",
+    "DisabledByDefault": false,
+    "IncludesAssetPack": true,
+    "Dependencies": {
+        "Hytale:AssetModule": "*"
+    },
+    "OptionalDependencies": {
+        
+    },
+    "ServerVersion": ">=0.5.3 <0.6.0",
+    "Main": "dev.hytalemodding.Main",
+    "UpdateChecker": {
+        "CurseForge": ""
+    }
+}
