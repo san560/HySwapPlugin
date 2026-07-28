@@ -20,6 +20,7 @@ public class hyswapgame implements Component<EntityStore> {
     @NonNullDecl
     @Nonnull
     public static ComponentType<EntityStore, hyswapgame> getComponentType() {
-        return EntityModule.get().gethyswapgameComponentType();
+
+        return null;
     }
 }
