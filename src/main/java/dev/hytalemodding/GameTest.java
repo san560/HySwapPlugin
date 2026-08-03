@@ -19,8 +19,7 @@ import org.checkerframework.checker.nullness.compatqual.NonNullDecl;
 import org.checkerframework.checker.nullness.compatqual.NullableDecl;
 import org.joml.Vector3d;
 
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 
 import static java.util.Objects.*;
 
@@ -40,6 +39,17 @@ public class GameTest extends DelayedEntitySystem<EntityStore> {
 
         PlayerRef playerRef =  (PlayerRef) archetypeChunk.getComponent(i, PlayerRef.getComponentType());
 
+
+
+        List<Ref<EntityStore>> list = new ArrayList<>();
+
+        int j;
+        for(j = 0; j < archetypeChunk.size(); j++) {
+            list.add(archetypeChunk.getReferenceTo(j));
+
+            System.out.println(list.get(j));
+        }
+
         assert playerRef != null;
         UUID worlduuid = playerRef.getWorldUuid();
         assert worlduuid != null;
@@ -50,7 +60,7 @@ public class GameTest extends DelayedEntitySystem<EntityStore> {
         Teleport teleport = new Teleport(world, new Vector3d(100,500,100),new Rotation3f(playerRef.getTransform().getRotation()));
         commandBuffer.addComponent(ref, Teleport.getComponentType(), teleport);
 
-
+        archetypeChunk.size();
 
 
     }
