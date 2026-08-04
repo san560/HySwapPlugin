@@ -26,41 +26,53 @@ import static java.util.Objects.*;
 
 public class GameTest extends DelayedEntitySystem<EntityStore> {
     public GameTest(float intervalSec) {
-        super(20);
+        super(30);
     }
 
     private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
 
+
+
     @Override
     public void tick(float v, int i, @NonNullDecl ArchetypeChunk archetypeChunk, @NonNullDecl Store store, @NonNullDecl CommandBuffer commandBuffer) {
 
-        LOGGER.atInfo().log("test");
 
 
-        PlayerRef playerRef =  (PlayerRef) archetypeChunk.getComponent(i, PlayerRef.getComponentType());
+        System.out.println(archetypeChunk.size());
 
-
-
-        List<Ref<EntityStore>> list = new ArrayList<>();
-
-        int j;
-        for(j = 0; j < archetypeChunk.size(); j++) {
-            list.add(archetypeChunk.getReferenceTo(j));
-
-            System.out.println(list.get(j));
-        }
+        PlayerRef playerRef = (PlayerRef) archetypeChunk.getComponent(i, PlayerRef.getComponentType());
 
         assert playerRef != null;
+        playerRef.sendMessage(Message.raw(String.valueOf(getIntervalSec())));
+
+        int targetIndex;
+
+        if (i == archetypeChunk.size() - 1) {
+            targetIndex = 0;
+        } else {
+            targetIndex = i + 1;
+        }
+
+        PlayerRef targetplayerref = (PlayerRef) archetypeChunk.getComponent(targetIndex, PlayerRef.getComponentType());
+
+        if (archetypeChunk.size() == 1) {
+            playerRef.sendMessage(Message.raw("hey theres no other players in the list"));
+            return;
+        }
+
+        assert targetplayerref != null;
+
         UUID worlduuid = playerRef.getWorldUuid();
         assert worlduuid != null;
         World world = Universe.get().getWorld(worlduuid);
+
         Ref ref;
         ref = requireNonNull(archetypeChunk).getReferenceTo(i);
         playerRef.sendMessage(Message.raw("so the component works!"));
-        Teleport teleport = new Teleport(world, new Vector3d(100,500,100),new Rotation3f(playerRef.getTransform().getRotation()));
+        Teleport teleport = new Teleport(world, new Vector3d(targetplayerref.getTransform().getPosition()), new Rotation3f(targetplayerref.getTransform().getRotation()));
         commandBuffer.addComponent(ref, Teleport.getComponentType(), teleport);
 
-        archetypeChunk.size();
+
 
 
     }
@@ -72,7 +84,5 @@ public class GameTest extends DelayedEntitySystem<EntityStore> {
 
     }
 
-    public void test(Ref<EntityStore> ref, Store<EntityStore> store){
 
-    }
 }
