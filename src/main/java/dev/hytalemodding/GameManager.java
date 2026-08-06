@@ -17,11 +17,15 @@ import org.joml.Vector3d;
 import java.util.List;
 import java.util.SequencedCollection;
 import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class GameManager{
 
     private List<Ref<EntityStore>> PlayersList;
     private int SwapInterval;
+    private ScheduledExecutorService scheduler;
 
 
     public GameManager(List<Ref<EntityStore>> PlayersList, int SwapInterval) {
@@ -29,10 +33,11 @@ public class GameManager{
             this.SwapInterval = SwapInterval;
     }
 
-    public void startGame(){
-        
-            for(int i = 0; i < PlayersList.size(); i++){
 
+    public void startGame(){
+
+            for(int i = 0; i < PlayersList.size(); i++){
+                System.out.println(PlayersList.size());
                 Ref<EntityStore> ref = PlayersList.get(i);
                 Store store = ref.getStore();
 
@@ -41,18 +46,30 @@ public class GameManager{
 
                 UUID worlduuid = player.getWorldUuid();
                 World world = Universe.get().getWorld(worlduuid);
-                if (i != PlayersList.size() - 1) {
-                    PlayerRef targetplayer = (PlayerRef) store.getComponent(PlayersList.get(i+1),PlayerRef.getComponentType());
-                    Teleport teleport = new Teleport(world,new Vector3d(targetplayer.getTransform().getPosition()),player.getTransform().getRotation());
-                    store.addComponent(ref,Teleport.getComponentType(),teleport);
-                }
-                else {
-                    Teleport teleport1 = new Teleport(world,new Vector3d(100,500,100),player.getTransform().getRotation());
-                    store.addComponent(ref,Teleport.getComponentType(),teleport1);
-                }
+                int targetIndex = (i + 1) % PlayersList.size();
 
-
+                PlayerRef targetplayer = (PlayerRef) store.getComponent(PlayersList.get(targetIndex),PlayerRef.getComponentType());
+                Teleport teleport = new Teleport(world,new Vector3d(targetplayer.getTransform().getPosition()),player.getTransform().getRotation());
+                store.addComponent(ref,Teleport.getComponentType(),teleport);
         }
+    }
+
+    public void IntermittentSwap(){
+        scheduler = Executors.newSingleThreadScheduledExecutor();
+        scheduler.scheduleAtFixedRate(() -> {
+            try{
+                World world = Universe.get().getDefaultWorld();
+                if(world != null){
+                    world.execute(() -> {
+                        startGame();
+                    });
+                }
+            } catch (Exception e){
+                e.printStackTrace();
+            }
+        },10,SwapInterval, TimeUnit.SECONDS);
+
+
     }
     
     public SequencedCollection<Ref<EntityStore>> GetPlayersList(){

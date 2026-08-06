@@ -25,6 +25,7 @@ import dev.hytalemodding.GameManager;
 import org.checkerframework.checker.nullness.compatqual.NonNullDecl;
 import org.joml.Vector3d;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -43,24 +44,20 @@ public class HelloCommand extends AbstractTargetPlayersCommand {
     }
 
 
-
-
     @Override
     protected void execute(@NonNullDecl CommandContext commandContext, @NonNullDecl World world, @NonNullDecl Store<EntityStore> store, @NonNullDecl List<Ref<EntityStore>> list) {
 
         commandContext.sendMessage(Message.raw("test"));
         Ref<EntityStore> refy = commandContext.senderAsPlayerRef();
         assert refy != null;
-        for(Ref<EntityStore> ref : list){
-            if(ref != refy){
-                list.add(refy);
-            }
+        List<Ref<EntityStore>> players = new ArrayList<>(list);
+        if (!players.contains(refy)){
+            players.add(refy);
         }
-
-
-        GameManager game = new GameManager(list,20);
+        GameManager game = new GameManager(players,20);
 
         game.startGame();
+        game.IntermittentSwap();
 
     }
 }
