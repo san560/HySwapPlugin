@@ -68,8 +68,6 @@ public class GameManager{
                 e.printStackTrace();
             }
         },10,SwapInterval, TimeUnit.SECONDS);
-
-
     }
     
     public SequencedCollection<Ref<EntityStore>> GetPlayersList(){

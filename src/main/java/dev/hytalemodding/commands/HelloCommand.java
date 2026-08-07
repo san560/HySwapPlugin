@@ -37,16 +37,20 @@ import static com.hypixel.hytale.logger.HytaleLogger.getLogger;
 public class HelloCommand extends AbstractTargetPlayersCommand {
 
     //RequiredArg<PlayerRef> playerArg;
+    RequiredArg<Integer> intervalArg;
     public HelloCommand() {
         super("hyswap","atest");
 
         //this.playerArg = this.withRequiredArg("target player","player to target", ArgTypes.PLAYER_REF);
+        this.intervalArg = withRequiredArg("Interval","amount for interval",ArgTypes.INTEGER);
     }
+
 
 
     @Override
     protected void execute(@NonNullDecl CommandContext commandContext, @NonNullDecl World world, @NonNullDecl Store<EntityStore> store, @NonNullDecl List<Ref<EntityStore>> list) {
 
+        int test = intervalArg.get(commandContext);
         commandContext.sendMessage(Message.raw("test"));
         Ref<EntityStore> refy = commandContext.senderAsPlayerRef();
         assert refy != null;
@@ -54,7 +58,7 @@ public class HelloCommand extends AbstractTargetPlayersCommand {
         if (!players.contains(refy)){
             players.add(refy);
         }
-        GameManager game = new GameManager(players,20);
+        GameManager game = new GameManager(players,test);
 
         game.startGame();
         game.IntermittentSwap();
